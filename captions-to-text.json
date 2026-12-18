@@ -1,5 +1,5 @@
 {
-  "name": "Convert SRT and WebVTT subtitles to plain text without an external API",
+  "name": "Convert SRT and WebVTT to TXT files and flag incomplete subtitles for review",
   "nodes": [
     {
       "name": "Run manually",
@@ -46,7 +46,7 @@
       "typeVersion": 2,
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "function captionText(source) {\n  if (typeof source !== 'string') throw Error('Provide a string in the subtitles field.');\n  if (source.length > 2000000) throw Error('Input is too large. Split the file first.');\n  const stamp = /^(?:\\d{2,}:)?[0-5]\\d:[0-5]\\d[,.]\\d{3}$/;\n  const entities = {amp:'&',lt:'<',gt:'>',quot:'\"',apos:\"'\",nbsp:' ',lrm:'',rlm:''};\n  function decode(match, name) {\n    if (name in entities) return entities[name];\n    const value = name.startsWith('#x') ? parseInt(name.slice(2),16) : Number(name.slice(1));\n    return value > 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)\n      ? String.fromCodePoint(value) : match;\n  }\n  const lines = [];\n  let skipped = 0;\n  const blocks = source.replace(/^\\uFEFF/, '').replace(/\\r\\n?/g,'\\n').split(/\\n(?:[ \\t]*\\n)+/);\n  for (const block of blocks) {\n    const rows = block.trim().split('\\n');\n    if (!rows[0] || /^(?:WEBVTT|NOTE|STYLE|REGION)(?:\\s|$)/.test(rows[0])) continue;\n    const start = rows[0].includes('-->') ? 0 : 1;\n    const [from,arrow,to] = (rows[start] || '').trim().split(/\\s+/);\n    if (arrow !== '-->' || !stamp.test(from) || !stamp.test(to)) { skipped++; continue; }\n    const text = rows.slice(start+1).join(' ')\n      .replace(/<br\\s*\\/?>/gi,' ')\n      .replace(/<\\/?(?:b|i|u|c|ruby|rt|v|lang|font)(?:[.\\s][^<>]*)?>|<\\d[\\d:.,]*>/gi,'')\n      .replace(/&([a-z]+|#\\d+|#x[\\da-fA-F]+);/g,decode)\n      .replace(/\\s+/g,' ').trim();\n    if (text) lines.push(text); else skipped++;\n  }\n  return {text:lines.join('\\n'), cues:lines.length, skipped};\n}\n\nreturn $input.all().map(({json},i) => {\n  const result = captionText(json.subtitles);\n  if (!result.cues) throw Error(`Item ${i + 1}: No readable subtitle cues. Check timestamps.`);\n  return { json:result, pairedItem:{item:i} };\n});"
+        "jsCode": "function captionText(source) {\n  if (typeof source !== 'string') throw Error('Provide a string in the subtitles field.');\n  if (source.length > 2000000) throw Error('Input is too large. Split the file first.');\n  const stamp = /^(?:\\d{2,}:)?[0-5]\\d:[0-5]\\d[,.]\\d{3}$/;\n  const entities = {amp:'&',lt:'<',gt:'>',quot:'\"',apos:\"'\",nbsp:' ',lrm:'',rlm:''};\n  function decode(match, name) {\n    if (name in entities) return entities[name];\n    const value = name.startsWith('#x') ? parseInt(name.slice(2),16) : Number(name.slice(1));\n    return value > 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)\n      ? String.fromCodePoint(value) : match;\n  }\n  const lines = [];\n  let skipped = 0;\n  const blocks = source.replace(/^\\uFEFF/, '').replace(/\\r\\n?/g,'\\n').split(/\\n(?:[ \\t]*\\n)+/);\n  for (const block of blocks) {\n    const rows = block.trim().split('\\n');\n    if (!rows[0] || /^(?:WEBVTT|NOTE|STYLE|REGION)(?:\\s|$)/.test(rows[0])) continue;\n    const start = rows[0].includes('-->') ? 0 : 1;\n    const [from,arrow,to] = (rows[start] || '').trim().split(/\\s+/);\n    if (arrow !== '-->' || !stamp.test(from) || !stamp.test(to)) { skipped++; continue; }\n    const text = rows.slice(start+1).join(' ')\n      .replace(/<br\\s*\\/?>/gi,' ')\n      .replace(/<\\/?(?:b|i|u|c|ruby|rt|v|lang|font)(?:[.\\s][^<>]*)?>|<\\d[\\d:.,]*>/gi,'')\n      .replace(/&([a-z]+|#\\d+|#x[\\da-fA-F]+);/g,decode)\n      .replace(/\\s+/g,' ').trim();\n    if (text) lines.push(text); else skipped++;\n  }\n  return {text:lines.join('\\n'), cues:lines.length, skipped};\n}\n\nreturn $input.all().map(({json},i) => {\n  const item = i + 1;\n  const value = json.subtitles;\n  const invalid = typeof value !== 'string' || !value.trim();\n  const issue = invalid ? 'Missing or empty subtitles string' :\n    value.length > 2000000 ? 'Split subtitles into smaller items' : '';\n  const result = issue ? {text:'', cues:0, skipped:0} : captionText(value);\n  const review = issue || (!result.cues ? 'No readable cues' :\n    result.skipped ? 'Check missing text or invalid timestamps' : '');\n  return { json:{item, ...result, issue:review}, pairedItem:{item:i} };\n});"
       }
     },
     {
@@ -54,14 +54,147 @@
       "type": "n8n-nodes-base.stickyNote",
       "id": "bae64f10-9ac7-49c0-acc9-a4510113a4a6",
       "position": [
-        -10,
+        -560,
         -240
       ],
       "typeVersion": 1,
       "parameters": {
-        "width": 730,
-        "height": 195,
-        "content": "## Convert SRT or WebVTT subtitles to text\n1. Run the example or paste your captions in **Paste your subtitles**.\n2. Read `text`, `cues` and `skipped` from the last node. Review skipped blocks.\n3. For batches, connect your source directly to the code node with `subtitles` on every input item.\n\nNo keys or network requests. Data is processed by your n8n instance. Check its execution history settings before using confidential files."
+        "width": 480,
+        "height": 618,
+        "color": 1,
+        "content": "### How it works\nTurn existing SRT or WebVTT captions into a transcript for editing or indexing. A manual run reads your sample, removes timestamps and common formatting, and keeps repeated dialogue. Each clean input produces a UTF-8 TXT attachment. Missing text, invalid blocks and oversized inputs go to review instead of producing partial files.\n\n### Setup\nNo accounts, API credentials or extra nodes are required beyond n8n. Run the sample and download the two-line transcript from the Binary tab of **Export transcript**. In **Paste your subtitles**, replace the example with your own subtitle text. Keep a blank line between cues. Check **Review incomplete captions** for the input number, reason and any recovered text. Correct the source and rerun. Your instance may retain execution data.\n\n### Customization\nFor batches, connect your source directly to **Convert captions to transcript**. Provide a string named `subtitles` per item, up to 2,000,000 UTF-16 code units. Use the input position in each filename to match results. Repeated runs create new attachments."
+      }
+    },
+    {
+      "name": "All cues readable?",
+      "type": "n8n-nodes-base.if",
+      "id": "6c64ca44-e862-49cc-9d91-5f0ad71f8592",
+      "position": [
+        720,
+        0
+      ],
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c957d762-5002-4dbe-a0cb-cef36447a54b",
+              "leftValue": "={{ $json.issue }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Export transcript",
+      "type": "n8n-nodes-base.convertToFile",
+      "id": "522ae34c-a59f-4c54-9b04-b39b1ecc8368",
+      "position": [
+        980,
+        -90
+      ],
+      "typeVersion": 1.1,
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "text",
+        "binaryPropertyName": "data",
+        "options": {
+          "encoding": "utf8",
+          "fileName": "=transcript-{{ $json.item }}.txt"
+        }
+      }
+    },
+    {
+      "name": "Review incomplete captions",
+      "type": "n8n-nodes-base.set",
+      "id": "32c2aaca-5558-4a95-906b-b3e14278aa49",
+      "position": [
+        980,
+        140
+      ],
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "541b6c86-dc86-4024-9290-8f5f94b8b8fe",
+              "name": "item",
+              "value": "={{ $json.item }}",
+              "type": "number"
+            },
+            {
+              "id": "9b1db30f-2d2f-4f00-bad7-546de4e2d362",
+              "name": "issue",
+              "value": "={{ $json.issue }}",
+              "type": "string"
+            },
+            {
+              "id": "b82a7add-075e-4c19-88f0-1eaf974f9e5d",
+              "name": "cues",
+              "value": "={{ $json.cues }}",
+              "type": "number"
+            },
+            {
+              "id": "5180f240-b005-4927-a4d4-05235c67b02c",
+              "name": "skipped",
+              "value": "={{ $json.skipped }}",
+              "type": "number"
+            },
+            {
+              "id": "4fe6acca-addf-4668-8621-6e0a21eb95d3",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Input and parsing",
+      "type": "n8n-nodes-base.stickyNote",
+      "id": "3ddcabf4-a340-487f-8e18-c91a7f758034",
+      "position": [
+        -40,
+        -220
+      ],
+      "typeVersion": 1,
+      "parameters": {
+        "color": 7,
+        "width": 725,
+        "height": 575,
+        "content": "## Prepare one transcript per item\nUse the sample or paste subtitles. Check the cue and skipped counts before routing."
+      }
+    },
+    {
+      "name": "Export and review",
+      "type": "n8n-nodes-base.stickyNote",
+      "id": "2a6a670e-271d-42b2-97c4-3c65be6b4c0b",
+      "position": [
+        696,
+        -240
+      ],
+      "typeVersion": 1,
+      "parameters": {
+        "color": 7,
+        "width": 534,
+        "height": 620,
+        "content": "## Separate clean and incomplete items\nDownload clean files above. Review the reason and partial text below."
       }
     }
   ],
@@ -82,6 +215,35 @@
         [
           {
             "node": "Convert captions to transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert captions to transcript": {
+      "main": [
+        [
+          {
+            "node": "All cues readable?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All cues readable?": {
+      "main": [
+        [
+          {
+            "node": "Export transcript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review incomplete captions",
             "type": "main",
             "index": 0
           }

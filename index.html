@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Free SRT and VTT to text converter, downloadable n8n workflows, and pay-as-you-go APIs for documents, web pages and recordings by Lythen Labs.">
 <meta name="referrer" content="no-referrer">
-<title>Lythen Labs — Subtitle converter, n8n workflows &amp; APIs</title>
+<title>SRT &amp; WebVTT to TXT — Free subtitle converter | Lythen Labs</title>
+<meta property="og:title" content="Convert SRT and WebVTT subtitles to text">
+<meta property="og:description" content="Extract a transcript in your browser or download a free n8n workflow for batch processing.">
 <link rel="stylesheet" href="style.css">
 <script defer src="captions.js"></script>
 <script defer src="studio.js"></script>
 </head>
 <body><main>
-<nav><a class="brand" href="./"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14382e"/><path d="M8 7v17h16m-9-17v10h9" fill="none" stroke="#cbfa91" stroke-width="3"/></svg>Lythen Labs</a><div><a href="#tools">Tools</a><a href="#apis">APIs</a><a href="https://github.com/Lythen-Labs">GitHub ↗</a></div></nav>
+<nav><a class="brand" href="./"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14382e"/><path d="M8 7v17h16m-9-17v10h9" fill="none" stroke="#cbfa91" stroke-width="3"/></svg>Lythen Labs</a><div><a href="#tools">Tools</a><a href="#apis">APIs</a><a href="https://github.com/Lythen-Labs/subtitle-to-text">GitHub ↗</a></div></nav>
 <header><div class="eyebrow">INDEPENDENT SOFTWARE STUDIO</div><h1>Turn subtitles into<br>readable text.</h1><p>Remove timestamps, cue numbers and formatting from SRT or WebVTT files. Copy a transcript or download it as plain text.</p></header>
 <section id="tools" aria-label="Convert subtitles">
 <article><div class="row"><h2><label for="input">01 / Subtitles</label></h2><button class="link" id="demo">Try an example</button></div>
@@ -22,7 +24,7 @@
 <textarea id="output" readonly placeholder="Your transcript will appear here."></textarea>
 <div class="row"><button id="save" disabled>Download .txt</button><button class="link" id="copy" disabled>Copy text</button></div>
 <small id="message" role="status">No account or upload required.</small></article></section>
-<section class="strip"><div><h2>Process captions in n8n</h2><p>Import the free workflow, edit the sample subtitles and run it manually. No API key or paid service required.</p></div><a class="button" href="captions-to-text.json" download>Download n8n JSON ↓</a></section>
+<section class="strip"><div><h2>Export transcripts in n8n</h2><p>Import the workflow and run the sample to download a TXT file. In a batch, clean transcripts export separately from items that need review. No API key required. <a href="https://github.com/Lythen-Labs/subtitle-to-text#use-n8n">Setup guide</a></p></div><a class="button" href="captions-to-text.json" download>Download n8n JSON ↓</a></section>
 <section id="apis"><div class="eyebrow">OMNIFORGE / PAY PER USE VIA APIFY</div><h2>Start from a recording, a document or a URL.</h2>
 <div class="products">
 <a href="https://apify.com/lythen/omniforge-whisper-audio-podcast-transcriber"><b>Audio → subtitles ↗</b><span>Whisper transcripts, SRT and VTT for recordings up to 60 minutes.</span></a>
