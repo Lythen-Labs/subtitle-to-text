@@ -1,0 +1,96 @@
+{
+  "name": "Convert SRT and WebVTT subtitles to plain text without an external API",
+  "nodes": [
+    {
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "id": "f571c010-bc1e-4173-bf35-aaa99073b27f",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "parameters": {}
+    },
+    {
+      "name": "Paste your subtitles",
+      "type": "n8n-nodes-base.set",
+      "id": "f0ce92b6-2f04-4410-adb7-36804989f97b",
+      "position": [
+        240,
+        0
+      ],
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b36db5a3-edbf-4f4b-a99b-22e9958a3f2a",
+              "name": "subtitles",
+              "value": "1\n00:00:00,000 --> 00:00:02,600\nThe first train leaves at dawn.\n\n2\n00:00:02,650 --> 00:00:05,000\n<i>Helsinki</i> is still asleep.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "name": "Convert captions to transcript",
+      "type": "n8n-nodes-base.code",
+      "id": "ac0ae486-e47c-49fc-8a6e-fdd5437b0054",
+      "position": [
+        480,
+        0
+      ],
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function captionText(source) {\n  if (typeof source !== 'string') throw Error('Provide a string in the subtitles field.');\n  if (source.length > 2000000) throw Error('Input is too large. Split the file first.');\n  const stamp = /^(?:\\d{2,}:)?[0-5]\\d:[0-5]\\d[,.]\\d{3}$/;\n  const entities = {amp:'&',lt:'<',gt:'>',quot:'\"',apos:\"'\",nbsp:' ',lrm:'',rlm:''};\n  function decode(match, name) {\n    if (name in entities) return entities[name];\n    const value = name.startsWith('#x') ? parseInt(name.slice(2),16) : Number(name.slice(1));\n    return value > 0 && value <= 0x10ffff && !(value >= 0xd800 && value <= 0xdfff)\n      ? String.fromCodePoint(value) : match;\n  }\n  const lines = [];\n  let skipped = 0;\n  const blocks = source.replace(/^\\uFEFF/, '').replace(/\\r\\n?/g,'\\n').split(/\\n(?:[ \\t]*\\n)+/);\n  for (const block of blocks) {\n    const rows = block.trim().split('\\n');\n    if (!rows[0] || /^(?:WEBVTT|NOTE|STYLE|REGION)(?:\\s|$)/.test(rows[0])) continue;\n    const start = rows[0].includes('-->') ? 0 : 1;\n    const [from,arrow,to] = (rows[start] || '').trim().split(/\\s+/);\n    if (arrow !== '-->' || !stamp.test(from) || !stamp.test(to)) { skipped++; continue; }\n    const text = rows.slice(start+1).join(' ')\n      .replace(/<br\\s*\\/?>/gi,' ')\n      .replace(/<\\/?(?:b|i|u|c|ruby|rt|v|lang|font)(?:[.\\s][^<>]*)?>|<\\d[\\d:.,]*>/gi,'')\n      .replace(/&([a-z]+|#\\d+|#x[\\da-fA-F]+);/g,decode)\n      .replace(/\\s+/g,' ').trim();\n    if (text) lines.push(text); else skipped++;\n  }\n  return {text:lines.join('\\n'), cues:lines.length, skipped};\n}\n\nreturn $input.all().map(({json},i) => {\n  const result = captionText(json.subtitles);\n  if (!result.cues) throw Error(`Item ${i + 1}: No readable subtitle cues. Check timestamps.`);\n  return { json:result, pairedItem:{item:i} };\n});"
+      }
+    },
+    {
+      "name": "Using this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "id": "bae64f10-9ac7-49c0-acc9-a4510113a4a6",
+      "position": [
+        -10,
+        -240
+      ],
+      "typeVersion": 1,
+      "parameters": {
+        "width": 730,
+        "height": 195,
+        "content": "## Convert SRT or WebVTT subtitles to text\n1. Run the example or paste your captions in **Paste your subtitles**.\n2. Read `text`, `cues` and `skipped` from the last node. Review skipped blocks.\n3. For batches, connect your source directly to the code node with `subtitles` on every input item.\n\nNo keys or network requests. Data is processed by your n8n instance. Check its execution history settings before using confidential files."
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Paste your subtitles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste your subtitles": {
+      "main": [
+        [
+          {
+            "node": "Convert captions to transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free SRT and VTT to text converter, downloadable n8n workflows, and pay-as-you-go APIs for documents, web pages and recordings by Lythen Labs.">
+<meta name="referrer" content="no-referrer">
+<title>Lythen Labs — Subtitle converter, n8n workflows &amp; APIs</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="captions.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body><main>
+<nav><a class="brand" href="./"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14382e"/><path d="M8 7v17h16m-9-17v10h9" fill="none" stroke="#cbfa91" stroke-width="3"/></svg>Lythen Labs</a><div><a href="#tools">Tools</a><a href="#apis">APIs</a><a href="https://github.com/Lythen-Labs">GitHub ↗</a></div></nav>
+<header><div class="eyebrow">INDEPENDENT SOFTWARE STUDIO</div><h1>Turn subtitles into<br>readable text.</h1><p>Remove timestamps, cue numbers and formatting from SRT or WebVTT files. Copy a transcript or download it as plain text.</p></header>
+<section id="tools" aria-label="Convert subtitles">
+<article><div class="row"><h2><label for="input">01 / Subtitles</label></h2><button class="link" id="demo">Try an example</button></div>
+<textarea id="input" spellcheck="false" placeholder="Paste SRT or WebVTT here, or choose a file below…"></textarea>
+<div class="row"><label class="file">Open file<input type="file" id="file" accept=".srt,.vtt,.txt,text/vtt,text/plain"></label><button class="link" id="reset">Clear</button></div>
+<small>UTF-8 · up to 2 MB · processed in your browser</small></article>
+<article class="dark"><div class="row"><h2><label for="output">02 / Transcript</label></h2><small id="count" aria-live="polite"></small></div>
+<textarea id="output" readonly placeholder="Your transcript will appear here."></textarea>
+<div class="row"><button id="save" disabled>Download .txt</button><button class="link" id="copy" disabled>Copy text</button></div>
+<small id="message" role="status">No account or upload required.</small></article></section>
+<section class="strip"><div><h2>Process captions in n8n</h2><p>Import the free workflow, edit the sample subtitles and run it manually. No API key or paid service required.</p></div><a class="button" href="captions-to-text.json" download>Download n8n JSON ↓</a></section>
+<section id="apis"><div class="eyebrow">OMNIFORGE / PAY PER USE VIA APIFY</div><h2>Start from a recording, a document or a URL.</h2>
+<div class="products">
+<a href="https://apify.com/lythen/omniforge-whisper-audio-podcast-transcriber"><b>Audio → subtitles ↗</b><span>Whisper transcripts, SRT and VTT for recordings up to 60 minutes.</span></a>
+<a href="https://apify.com/lythen/omniforge-doc-to-markdown-ocr"><b>Document → Markdown ↗</b><span>Extract text and tables from PDFs, scans and Office files.</span></a>
+<a href="https://apify.com/lythen/omniforge-web-pdf-screenshot-markdown"><b>Web → screenshot ↗</b><span>Render pages or HTML as screenshots, PDFs or Markdown.</span></a>
+<a href="https://fi.kivo.top/sync"><b>Daily knowledge sync ↗</b><span>Generate an n8n workflow that filters out unchanged web pages. Estimate usage before running.</span></a>
+</div></section>
+<footer>Lythen Labs · Built by <a href="https://github.com/devLythen">Lythen</a> · <a href="https://apify.com/lythen">All Actors &amp; pricing</a> · <a href="https://fi.kivo.top/docs">API reference</a><p>The converter runs locally. A workflow runs wherever you host n8n. Paid tools process inputs separately under their published terms.</p></footer>
+</main></body></html>
